@@ -26,6 +26,8 @@ pub fn known_files() -> Array[String]
 
 pub fn parse(Map[String, String]) -> (Feed, Array[Diagnostic])
 
+pub fn parse_and_validate(Map[String, String]) -> (Feed, Array[Diagnostic])
+
 pub fn parse_csv(String) -> Array[CsvRow]
 
 pub fn parse_double(String) -> Double?
@@ -37,6 +39,8 @@ pub fn parse_gtfs_time(String) -> Int32?
 pub fn parse_int(String) -> Int32?
 
 pub fn trim(String) -> String
+
+pub fn validate(Feed) -> Array[Diagnostic]
 
 pub fn weekday(Date) -> Int32
 
