@@ -24,6 +24,8 @@ pub fn is_valid_date(Date) -> Bool
 
 pub fn known_files() -> Array[String]
 
+pub fn next_departures(Feed, String, Date, Int32, limit? : Int32) -> Array[Departure]
+
 pub fn parse(Map[String, String]) -> (Feed, Array[Diagnostic])
 
 pub fn parse_and_validate(Map[String, String]) -> (Feed, Array[Diagnostic])
@@ -37,6 +39,8 @@ pub fn parse_gtfs_date(String) -> Date?
 pub fn parse_gtfs_time(String) -> Int32?
 
 pub fn parse_int(String) -> Int32?
+
+pub fn service_active(Feed, String, Date) -> Bool
 
 pub fn trim(String) -> String
 
