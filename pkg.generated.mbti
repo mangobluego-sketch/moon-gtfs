@@ -6,6 +6,13 @@ import {
 }
 
 // Values
+pub fn parse_csv(String) -> Array[CsvRow]
+
+pub fn parse_double(String) -> Double?
+
+pub fn parse_int(String) -> Int32?
+
+pub fn trim(String) -> String
 
 // Errors
 
@@ -16,6 +23,12 @@ pub(all) struct Agency {
   agency_name : String
   agency_url : String
   agency_timezone : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CsvRow {
+  fields : Array[String]
   line : Int32
 }
 
