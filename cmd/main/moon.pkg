@@ -1,0 +1,5 @@
+import {
+  "username/moon-gtfs" @gtfs,
+}
+
+pkgtype(kind: "executable")

@@ -152,3 +152,8 @@ pub(all) struct Departure {
   departure_seconds : Int
   service_date : Date
 }
+
+///|
+pub fn Date::make(year : Int, month : Int, day : Int) -> Date {
+  { year, month, day }
+}
