@@ -22,6 +22,10 @@ pub fn is_leap_year(Int32) -> Bool
 
 pub fn is_valid_date(Date) -> Bool
 
+pub fn known_files() -> Array[String]
+
+pub fn parse(Map[String, String]) -> (Feed, Array[Diagnostic])
+
 pub fn parse_csv(String) -> Array[CsvRow]
 
 pub fn parse_double(String) -> Double?
