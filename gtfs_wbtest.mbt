@@ -284,3 +284,12 @@ test "next_departures: unknown stop and zero limit" {
   )
   let _ = codes([])
 }
+
+///|
+test "feed summary" {
+  let (feed, _) = parse(sample_feed_files())
+  assert_eq(
+    feed.summary(),
+    "agencies=1 stops=5 routes=2 trips=6 stop_times=18 services=2 exceptions=2 frequencies=1",
+  )
+}

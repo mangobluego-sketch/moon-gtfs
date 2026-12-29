@@ -162,3 +162,24 @@ pub fn next_departures(
     out
   }
 }
+
+///|
+/// One-line feed summary, handy for logs and demo output.
+pub fn Feed::summary(self : Feed) -> String {
+  "agencies=" +
+  self.agencies.length().to_string() +
+  " stops=" +
+  self.stops.length().to_string() +
+  " routes=" +
+  self.routes.length().to_string() +
+  " trips=" +
+  self.trips.length().to_string() +
+  " stop_times=" +
+  self.stop_times.length().to_string() +
+  " services=" +
+  self.calendar.length().to_string() +
+  " exceptions=" +
+  self.calendar_dates.length().to_string() +
+  " frequencies=" +
+  self.frequencies.length().to_string()
+}
