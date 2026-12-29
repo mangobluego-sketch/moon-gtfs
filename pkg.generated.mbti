@@ -6,13 +6,35 @@ import {
 }
 
 // Values
+pub fn add_days(Date, Int32) -> Date
+
+pub fn date_to_days(Date) -> Int32
+
+pub fn days_in_month(Int32, Int32) -> Int32
+
+pub fn days_to_date(Int32) -> Date
+
+pub fn format_date(Date) -> String
+
+pub fn format_gtfs_time(Int32) -> String
+
+pub fn is_leap_year(Int32) -> Bool
+
+pub fn is_valid_date(Date) -> Bool
+
 pub fn parse_csv(String) -> Array[CsvRow]
 
 pub fn parse_double(String) -> Double?
 
+pub fn parse_gtfs_date(String) -> Date?
+
+pub fn parse_gtfs_time(String) -> Int32?
+
 pub fn parse_int(String) -> Int32?
 
 pub fn trim(String) -> String
+
+pub fn weekday(Date) -> Int32
 
 // Errors
 
