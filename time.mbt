@@ -5,7 +5,7 @@
 ///|
 /// Parse "H:MM:SS" (hour may exceed 23, e.g. "25:10:00").
 /// Also accepts "H:MM". None on junk or out-of-range minute/second.
-pub fn parse_gtfs_time(s : String) -> Int? {
+pub fn parse_gtfs_time(s : String) -> Int32? {
   let parts = split_char(trim(s), ':')
   if parts.length() != 2 && parts.length() != 3 {
     return None
@@ -13,7 +13,10 @@ pub fn parse_gtfs_time(s : String) -> Int? {
   guard parse_int(parts[0]) is Some(h) else { return None }
   guard parse_int(parts[1]) is Some(m) else { return None }
   let sec = if parts.length() == 3 {
-    match parse_int(parts[2]) { Some(v) => v; None => return None }
+    match parse_int(parts[2]) {
+      Some(v) => v
+      None => return None
+    }
   } else {
     0
   }
@@ -40,7 +43,7 @@ fn split_char(s : String, sep : Char) -> Array[String] {
 }
 
 ///|
-fn pad2(n : Int) -> String {
+fn pad2(n : Int32) -> String {
   if n < 10 {
     "0" + n.to_string()
   } else {
@@ -51,7 +54,7 @@ fn pad2(n : Int) -> String {
 ///|
 /// Format seconds since service-day midnight as "HH:MM:SS".
 /// Hours may exceed 23. Negative values get a leading '-'.
-pub fn format_gtfs_time(seconds : Int) -> String {
+pub fn format_gtfs_time(seconds : Int32) -> String {
   if seconds < 0 {
     return "-" + format_gtfs_time(-seconds)
   }
@@ -74,10 +77,16 @@ pub fn parse_gtfs_date(s : String) -> Date? {
       return None
     }
   }
-  guard parse_int(String::from_array(chars[0:4])) is Some(y) else { return None }
-  guard parse_int(String::from_array(chars[4:6])) is Some(m) else { return None }
-  guard parse_int(String::from_array(chars[6:8])) is Some(d) else { return None }
-  let date = { year: y, month: m, day: d }
+  guard parse_int(String::from_array(chars[0:4])) is Some(y) else {
+    return None
+  }
+  guard parse_int(String::from_array(chars[4:6])) is Some(m) else {
+    return None
+  }
+  guard parse_int(String::from_array(chars[6:8])) is Some(d) else {
+    return None
+  }
+  let date = { year: y, month: m, day: d, }
   if is_valid_date(date) {
     Some(date)
   } else {
@@ -86,12 +95,12 @@ pub fn parse_gtfs_date(s : String) -> Date? {
 }
 
 ///|
-pub fn is_leap_year(year : Int) -> Bool {
+pub fn is_leap_year(year : Int32) -> Bool {
   year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
 ///|
-pub fn days_in_month(year : Int, month : Int) -> Int {
+pub fn days_in_month(year : Int32, month : Int32) -> Int32 {
   match month {
     1 | 3 | 5 | 7 | 8 | 10 | 12 => 31
     4 | 6 | 9 | 11 => 30
@@ -110,7 +119,7 @@ pub fn is_valid_date(date : Date) -> Bool {
 
 ///|
 /// Days since 1970-01-01 (Howard Hinnant's civil algorithm).
-pub fn date_to_days(date : Date) -> Int {
+pub fn date_to_days(date : Date) -> Int32 {
   let y = if date.month <= 2 { date.year - 1 } else { date.year }
   let era = (if y >= 0 { y } else { y - 399 }) / 400
   let yoe = y - era * 400
@@ -121,7 +130,7 @@ pub fn date_to_days(date : Date) -> Int {
 }
 
 ///|
-pub fn days_to_date(days : Int) -> Date {
+pub fn days_to_date(days : Int32) -> Date {
   let z = days + 719468
   let era = (if z >= 0 { z } else { z - 146096 }) / 146097
   let doe = z - era * 146097
@@ -131,17 +140,17 @@ pub fn days_to_date(days : Int) -> Date {
   let mp = (5 * doy + 2) / 153
   let d = doy - (153 * mp + 2) / 5 + 1
   let m = if mp < 10 { mp + 3 } else { mp - 9 }
-  { year: if m <= 2 { y + 1 } else { y }, month: m, day: d }
+  { year: if m <= 2 { y + 1 } else { y }, month: m, day: d, }
 }
 
 ///|
-pub fn add_days(date : Date, n : Int) -> Date {
+pub fn add_days(date : Date, n : Int32) -> Date {
   days_to_date(date_to_days(date) + n)
 }
 
 ///|
 /// 0 = Monday .. 6 = Sunday. (1970-01-01 was a Thursday.)
-pub fn weekday(date : Date) -> Int {
+pub fn weekday(date : Date) -> Int32 {
   let d = date_to_days(date) % 7
   let thu_based = if d < 0 { d + 7 } else { d } // 0 = Thursday
   (thu_based + 3) % 7

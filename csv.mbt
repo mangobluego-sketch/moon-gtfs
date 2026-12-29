@@ -7,7 +7,7 @@
 pub(all) struct CsvRow {
   fields : Array[String]
   /// 1-based line where the record starts.
-  line : Int
+  line : Int32
 }
 
 ///|
@@ -112,7 +112,7 @@ pub fn parse_csv(text : String) -> Array[CsvRow] {
     }
     // A record of one empty field is a blank line in disguise.
     if !(fields.length() == 1 && fields[0] == "") {
-      rows.push({ fields, line: start_line })
+      rows.push({ fields, line: start_line, })
     }
   }
   rows
@@ -120,7 +120,7 @@ pub fn parse_csv(text : String) -> Array[CsvRow] {
 
 ///|
 /// Parse a base-10 integer, optionally signed. None on any junk.
-pub fn parse_int(s : String) -> Int? {
+pub fn parse_int(s : String) -> Int32? {
   let t = trim(s)
   let chars = t.to_array()
   if chars.length() == 0 {
@@ -174,8 +174,7 @@ pub fn parse_double(s : String) -> Double? {
     i = i + 1
     let mut scale = 0.1
     while i < n && chars[i].is_ascii_digit() {
-      value = value +
-        (chars[i].to_int() - '0'.to_int()).to_double() * scale
+      value = value + (chars[i].to_int() - '0'.to_int()).to_double() * scale
       scale = scale / 10.0
       digits = digits + 1
       i = i + 1

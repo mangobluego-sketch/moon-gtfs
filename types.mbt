@@ -2,9 +2,9 @@
 /// A calendar date. `weekday` is derived, never stored, so it cannot drift.
 #derive(Eq, Debug)
 pub(all) struct Date {
-  year : Int
-  month : Int // 1..12
-  day : Int // 1..31
+  year : Int32
+  month : Int32 // 1..12
+  day : Int32 // 1..31
 }
 
 ///|
@@ -12,7 +12,7 @@ pub(all) struct Date {
 #derive(Eq, Debug)
 pub(all) struct Diagnostic {
   file : String
-  line : Int
+  line : Int32
   code : String
   message : String
 }
@@ -24,7 +24,7 @@ pub(all) struct Agency {
   agency_name : String
   agency_url : String
   agency_timezone : String
-  line : Int
+  line : Int32
 }
 
 ///|
@@ -34,7 +34,7 @@ pub(all) struct Stop {
   stop_name : String
   stop_lat : Double
   stop_lon : Double
-  line : Int
+  line : Int32
 }
 
 ///|
@@ -44,8 +44,8 @@ pub(all) struct Route {
   agency_id : String
   route_short_name : String
   route_long_name : String
-  route_type : Int
-  line : Int
+  route_type : Int32
+  line : Int32
 }
 
 ///|
@@ -55,8 +55,8 @@ pub(all) struct Trip {
   service_id : String
   trip_id : String
   trip_headsign : String
-  direction_id : Int // -1 when absent
-  line : Int
+  direction_id : Int32 // -1 when absent
+  line : Int32
 }
 
 ///|
@@ -65,11 +65,11 @@ pub(all) struct Trip {
 #derive(Eq, Debug)
 pub(all) struct StopTime {
   trip_id : String
-  arrival_seconds : Int
-  departure_seconds : Int
+  arrival_seconds : Int32
+  departure_seconds : Int32
   stop_id : String
-  stop_sequence : Int
-  line : Int
+  stop_sequence : Int32
+  line : Int32
 }
 
 ///|
@@ -85,7 +85,7 @@ pub(all) struct ServiceDay {
   sunday : Bool
   start_date : Date
   end_date : Date
-  line : Int
+  line : Int32
 }
 
 ///|
@@ -94,8 +94,8 @@ pub(all) struct ServiceDay {
 pub(all) struct ServiceException {
   service_id : String
   date : Date
-  exception_type : Int
-  line : Int
+  exception_type : Int32
+  line : Int32
 }
 
 ///|
@@ -105,11 +105,11 @@ pub(all) struct ServiceException {
 #derive(Eq, Debug)
 pub(all) struct Frequency {
   trip_id : String
-  start_seconds : Int
-  end_seconds : Int
-  headway_secs : Int
-  exact_times : Int
-  line : Int
+  start_seconds : Int32
+  end_seconds : Int32
+  headway_secs : Int32
+  exact_times : Int32
+  line : Int32
 }
 
 ///|
@@ -149,11 +149,11 @@ pub(all) struct Departure {
   /// Seconds since the *query* day's midnight; may be negative for a
   /// previous-service-day trip still running after midnight, and may
   /// exceed 86400 when the next departure is on the following day.
-  departure_seconds : Int
+  departure_seconds : Int32
   service_date : Date
 }
 
 ///|
-pub fn Date::make(year : Int, month : Int, day : Int) -> Date {
-  { year, month, day }
+pub fn Date::make(year : Int32, month : Int32, day : Int32) -> Date {
+  { year, month, day, }
 }

@@ -54,8 +54,8 @@ pub fn next_departures(
   feed : Feed,
   stop_id : String,
   date : Date,
-  after_seconds : Int,
-  limit~ : Int = 5,
+  after_seconds : Int32,
+  limit~ : Int32 = 5,
 ) -> Array[Departure] {
   let out : Array[Departure] = []
   if limit <= 0 {
@@ -66,7 +66,7 @@ pub fn next_departures(
   for t in feed.trips {
     trips.set(t.trip_id, t)
   }
-  let first_dep : Map[String, Int] = Map([])
+  let first_dep : Map[String, Int32] = Map([])
   for st in feed.stop_times {
     let dep = if st.departure_seconds >= 0 {
       st.departure_seconds

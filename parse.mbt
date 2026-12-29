@@ -10,15 +10,20 @@
 /// are reported as `unknown_file` diagnostics, never errors.
 
 ///|
-fn diag(file : String, line : Int, code : String, message : String) -> Diagnostic {
-  { file, line, code, message }
+fn diag(
+  file : String,
+  line : Int32,
+  code : String,
+  message : String,
+) -> Diagnostic {
+  { file, line, code, message, }
 }
 
 ///|
 /// Header-indexed view of one GTFS file.
 priv struct Table {
   file : String
-  columns : Map[String, Int]
+  columns : Map[String, Int32]
   rows : Array[CsvRow]
 }
 
@@ -41,9 +46,9 @@ fn load_table(
   let rows = parse_csv(content)
   if rows.length() == 0 {
     diags.push(diag(file, 0, "empty_file", file + " has no header row"))
-    return Some({ file, columns: Map([]), rows: [] })
+    return Some({ file, columns: Map([]), rows: [], })
   }
-  let columns : Map[String, Int] = Map([])
+  let columns : Map[String, Int32] = Map([])
   for i, name in rows[0].fields {
     if columns.contains(name) {
       diags.push(
@@ -82,7 +87,7 @@ fn load_table(
     }
     data.push(rows[i])
   }
-  Some({ file, columns, rows: data })
+  Some({ file, columns, rows: data, })
 }
 
 ///|
@@ -111,9 +116,9 @@ fn opt_int(
   table : Table,
   row : CsvRow,
   column : String,
-  default : Int,
+  default : Int32,
   diags : Array[Diagnostic],
-) -> Int {
+) -> Int32 {
   let v = table.get(row, column)
   if v == "" {
     return default
@@ -122,7 +127,12 @@ fn opt_int(
     Some(n) => n
     None => {
       diags.push(
-        diag(table.file, row.line, "bad_int", column + " is not an integer: " + v),
+        diag(
+          table.file,
+          row.line,
+          "bad_int",
+          column + " is not an integer: " + v,
+        ),
       )
       default
     }
@@ -141,7 +151,12 @@ fn req_double(
     Some(n) => n
     None => {
       diags.push(
-        diag(table.file, row.line, "bad_number", column + " is not a number: " + v),
+        diag(
+          table.file,
+          row.line,
+          "bad_number",
+          column + " is not a number: " + v,
+        ),
       )
       0.0
     }
@@ -154,7 +169,7 @@ fn opt_time(
   row : CsvRow,
   column : String,
   diags : Array[Diagnostic],
-) -> Int {
+) -> Int32 {
   let v = table.get(row, column)
   if v == "" {
     return -1
@@ -163,7 +178,12 @@ fn opt_time(
     Some(n) => n
     None => {
       diags.push(
-        diag(table.file, row.line, "bad_time", column + " is not a GTFS time: " + v),
+        diag(
+          table.file,
+          row.line,
+          "bad_time",
+          column + " is not a GTFS time: " + v,
+        ),
       )
       -1
     }
@@ -182,9 +202,14 @@ fn req_date(
     Some(d) => d
     None => {
       diags.push(
-        diag(table.file, row.line, "bad_date", column + " is not a YYYYMMDD date: " + v),
+        diag(
+          table.file,
+          row.line,
+          "bad_date",
+          column + " is not a YYYYMMDD date: " + v,
+        ),
       )
-      { year: 1970, month: 1, day: 1 }
+      { year: 1970, month: 1, day: 1, }
     }
   }
 }
@@ -203,7 +228,12 @@ fn flag(
     false
   } else {
     diags.push(
-      diag(table.file, row.line, "bad_flag", column + " must be 0 or 1, got " + v),
+      diag(
+        table.file,
+        row.line,
+        "bad_flag",
+        column + " must be 0 or 1, got " + v,
+      ),
     )
     false
   }
@@ -212,8 +242,8 @@ fn flag(
 ///|
 pub fn known_files() -> Array[String] {
   [
-    "agency.txt", "stops.txt", "routes.txt", "trips.txt", "stop_times.txt",
-    "calendar.txt", "calendar_dates.txt", "frequencies.txt",
+    "agency.txt", "stops.txt", "routes.txt", "trips.txt", "stop_times.txt", "calendar.txt",
+    "calendar_dates.txt", "frequencies.txt",
   ]
 }
 
@@ -231,17 +261,20 @@ pub fn parse(files : Map[String, String]) -> (Feed, Array[Diagnostic]) {
       }
     }
     if !found {
-      diags.push(diag(name, 0, "unknown_file", name + " is not parsed by moon-gtfs"))
+      diags.push(
+        diag(name, 0, "unknown_file", name + " is not parsed by moon-gtfs"),
+      )
     }
   }
   let feed = Feed::empty()
   // agency.txt
-  match load_table(
-    files,
-    "agency.txt",
-    ["agency_name", "agency_url", "agency_timezone"],
-    diags,
-  ) {
+  match
+    load_table(
+      files,
+      "agency.txt",
+      ["agency_name", "agency_url", "agency_timezone"],
+      diags,
+    ) {
     Some(t) =>
       for row in t.rows {
         feed.agencies.push({
@@ -253,15 +286,18 @@ pub fn parse(files : Map[String, String]) -> (Feed, Array[Diagnostic]) {
         })
       }
     None =>
-      diags.push(diag("agency.txt", 0, "missing_file", "agency.txt is required"))
+      diags.push(
+        diag("agency.txt", 0, "missing_file", "agency.txt is required"),
+      )
   }
   // stops.txt
-  match load_table(
-    files,
-    "stops.txt",
-    ["stop_id", "stop_name", "stop_lat", "stop_lon"],
-    diags,
-  ) {
+  match
+    load_table(
+      files,
+      "stops.txt",
+      ["stop_id", "stop_name", "stop_lat", "stop_lon"],
+      diags,
+    ) {
     Some(t) =>
       for row in t.rows {
         feed.stops.push({
@@ -272,7 +308,8 @@ pub fn parse(files : Map[String, String]) -> (Feed, Array[Diagnostic]) {
           line: row.line,
         })
       }
-    None => diags.push(diag("stops.txt", 0, "missing_file", "stops.txt is required"))
+    None =>
+      diags.push(diag("stops.txt", 0, "missing_file", "stops.txt is required"))
   }
   // routes.txt
   match load_table(files, "routes.txt", ["route_id", "route_type"], diags) {
@@ -288,10 +325,13 @@ pub fn parse(files : Map[String, String]) -> (Feed, Array[Diagnostic]) {
         })
       }
     None =>
-      diags.push(diag("routes.txt", 0, "missing_file", "routes.txt is required"))
+      diags.push(
+        diag("routes.txt", 0, "missing_file", "routes.txt is required"),
+      )
   }
   // trips.txt
-  match load_table(files, "trips.txt", ["route_id", "service_id", "trip_id"], diags) {
+  match
+    load_table(files, "trips.txt", ["route_id", "service_id", "trip_id"], diags) {
     Some(t) =>
       for row in t.rows {
         feed.trips.push({
@@ -303,15 +343,17 @@ pub fn parse(files : Map[String, String]) -> (Feed, Array[Diagnostic]) {
           line: row.line,
         })
       }
-    None => diags.push(diag("trips.txt", 0, "missing_file", "trips.txt is required"))
+    None =>
+      diags.push(diag("trips.txt", 0, "missing_file", "trips.txt is required"))
   }
   // stop_times.txt
-  match load_table(
-    files,
-    "stop_times.txt",
-    ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"],
-    diags,
-  ) {
+  match
+    load_table(
+      files,
+      "stop_times.txt",
+      ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"],
+      diags,
+    ) {
     Some(t) =>
       for row in t.rows {
         feed.stop_times.push({
@@ -334,22 +376,20 @@ pub fn parse(files : Map[String, String]) -> (Feed, Array[Diagnostic]) {
   if !has_calendar && !has_calendar_dates {
     diags.push(
       diag(
-        "calendar.txt",
-        0,
-        "missing_file",
-        "one of calendar.txt / calendar_dates.txt is required",
+        "calendar.txt", 0, "missing_file", "one of calendar.txt / calendar_dates.txt is required",
       ),
     )
   }
-  match load_table(
-    files,
-    "calendar.txt",
-    [
-      "service_id", "monday", "tuesday", "wednesday", "thursday", "friday",
-      "saturday", "sunday", "start_date", "end_date",
-    ],
-    diags,
-  ) {
+  match
+    load_table(
+      files,
+      "calendar.txt",
+      [
+        "service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
+        "sunday", "start_date", "end_date",
+      ],
+      diags,
+    ) {
     Some(t) =>
       for row in t.rows {
         feed.calendar.push({
@@ -369,12 +409,13 @@ pub fn parse(files : Map[String, String]) -> (Feed, Array[Diagnostic]) {
     None => ()
   }
   // calendar_dates.txt (optional)
-  match load_table(
-    files,
-    "calendar_dates.txt",
-    ["service_id", "date", "exception_type"],
-    diags,
-  ) {
+  match
+    load_table(
+      files,
+      "calendar_dates.txt",
+      ["service_id", "date", "exception_type"],
+      diags,
+    ) {
     Some(t) =>
       for row in t.rows {
         feed.calendar_dates.push({
@@ -387,12 +428,13 @@ pub fn parse(files : Map[String, String]) -> (Feed, Array[Diagnostic]) {
     None => ()
   }
   // frequencies.txt (optional)
-  match load_table(
-    files,
-    "frequencies.txt",
-    ["trip_id", "start_time", "end_time", "headway_secs"],
-    diags,
-  ) {
+  match
+    load_table(
+      files,
+      "frequencies.txt",
+      ["trip_id", "start_time", "end_time", "headway_secs"],
+      diags,
+    ) {
     Some(t) =>
       for row in t.rows {
         feed.frequencies.push({

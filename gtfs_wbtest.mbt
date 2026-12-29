@@ -53,18 +53,24 @@ test "gtfs time beyond 24:00" {
 
 ///|
 test "dates: parse, weekday, round trip, leap years" {
-  assert_eq(parse_gtfs_date("20270101"), Some({ year: 2027, month: 1, day: 1 }))
+  assert_eq(
+    parse_gtfs_date("20270101"),
+    Some({ year: 2027, month: 1, day: 1, }),
+  )
   assert_eq(parse_gtfs_date("20270229"), None) // 2027 not a leap year
-  assert_eq(parse_gtfs_date("20280229"), Some({ year: 2028, month: 2, day: 29 }))
+  assert_eq(
+    parse_gtfs_date("20280229"),
+    Some({ year: 2028, month: 2, day: 29, }),
+  )
   // 2026-12-28 is a Monday, 2027-01-01 a Friday.
-  assert_eq(weekday({ year: 2026, month: 12, day: 28 }), 0)
-  assert_eq(weekday({ year: 2027, month: 1, day: 1 }), 4)
-  assert_eq(add_days({ year: 2026, month: 12, day: 31 }, 1), {
+  assert_eq(weekday({ year: 2026, month: 12, day: 28, }), 0)
+  assert_eq(weekday({ year: 2027, month: 1, day: 1, }), 4)
+  assert_eq(add_days({ year: 2026, month: 12, day: 31, }, 1), {
     year: 2027,
     month: 1,
     day: 1,
   })
-  assert_eq(add_days({ year: 2027, month: 1, day: 1 }, -1), {
+  assert_eq(add_days({ year: 2027, month: 1, day: 1, }, -1), {
     year: 2026,
     month: 12,
     day: 31,
@@ -97,8 +103,7 @@ test "missing required file and unknown file diagnostics" {
 test "missing column and bad values carry file and line" {
   let files = sample_feed_files()
   files.set(
-    "stops.txt",
-    "stop_id,stop_name,stop_lat\nHBR,Harbor,not-a-number\n",
+    "stops.txt", "stop_id,stop_name,stop_lat\nHBR,Harbor,not-a-number\n",
   )
   let (_, diags) = parse(files)
   assert_true(has_code(diags, "missing_column"))
@@ -125,8 +130,7 @@ test "validation: duplicate key, dangling foreign keys, coordinates" {
     "STD,Stadium,26.11,119.34\n",
   )
   files.set(
-    "trips.txt",
-    "route_id,service_id,trip_id\nNOPE,WEEKDAY,X1\nR1,NOPE,X2\n",
+    "trips.txt", "route_id,service_id,trip_id\nNOPE,WEEKDAY,X1\nR1,NOPE,X2\n",
   )
   let (_, diags) = parse_and_validate(files)
   assert_true(has_code(diags, "duplicate_key"))
@@ -178,13 +182,21 @@ test "validation: calendar range and frequency rules" {
 test "service_active: weekly pattern and exceptions" {
   let (feed, _) = parse(sample_feed_files())
   // Monday 2026-12-28: weekday service on, Saturday off.
-  assert_true(service_active(feed, "WEEKDAY", { year: 2026, month: 12, day: 28 }))
-  assert_false(service_active(feed, "SAT", { year: 2026, month: 12, day: 28 }))
+  assert_true(
+    service_active(feed, "WEEKDAY", { year: 2026, month: 12, day: 28, }),
+  )
+  assert_false(service_active(feed, "SAT", { year: 2026, month: 12, day: 28, }))
   // Friday 2027-01-01: removed by exception, holiday added.
-  assert_false(service_active(feed, "WEEKDAY", { year: 2027, month: 1, day: 1 }))
-  assert_true(service_active(feed, "HOLIDAY", { year: 2027, month: 1, day: 1 }))
+  assert_false(
+    service_active(feed, "WEEKDAY", { year: 2027, month: 1, day: 1, }),
+  )
+  assert_true(
+    service_active(feed, "HOLIDAY", { year: 2027, month: 1, day: 1, }),
+  )
   // Holiday service does not leak to other days.
-  assert_false(service_active(feed, "HOLIDAY", { year: 2027, month: 1, day: 2 }))
+  assert_false(
+    service_active(feed, "HOLIDAY", { year: 2027, month: 1, day: 2, }),
+  )
 }
 
 ///|
@@ -193,7 +205,7 @@ test "next_departures: plain weekday morning" {
   let deps = next_departures(
     feed,
     "CTR",
-    { year: 2026, month: 12, day: 28 },
+    { year: 2026, month: 12, day: 28, },
     7 * 3600,
     limit=3,
   )
@@ -211,7 +223,7 @@ test "next_departures: frequency expansion stops at end_time" {
   let deps = next_departures(
     feed,
     "AIR",
-    { year: 2026, month: 12, day: 28 },
+    { year: 2026, month: 12, day: 28, },
     8 * 3600 + 50 * 60,
     limit=5,
   )
@@ -229,14 +241,14 @@ test "next_departures: after-midnight trip belongs to previous service day" {
   let deps = next_departures(
     feed,
     "CTR",
-    { year: 2026, month: 12, day: 27 },
+    { year: 2026, month: 12, day: 27, },
     30 * 60,
     limit=1,
   )
   assert_eq(deps.length(), 1)
   assert_eq(deps[0].trip_id, "R-NIGHT")
   assert_eq(deps[0].departure_seconds, 70 * 60)
-  assert_eq(deps[0].service_date, { year: 2026, month: 12, day: 26 })
+  assert_eq(deps[0].service_date, { year: 2026, month: 12, day: 26, })
 }
 
 ///|
@@ -245,7 +257,7 @@ test "next_departures: holiday exception swaps the service" {
   let deps = next_departures(
     feed,
     "HBR",
-    { year: 2027, month: 1, day: 1 },
+    { year: 2027, month: 1, day: 1, },
     6 * 3600,
     limit=2,
   )
@@ -257,14 +269,14 @@ test "next_departures: holiday exception swaps the service" {
 test "next_departures: unknown stop and zero limit" {
   let (feed, _) = parse(sample_feed_files())
   assert_eq(
-    next_departures(feed, "NOPE", { year: 2026, month: 12, day: 28 }, 0).length(),
+    next_departures(feed, "NOPE", { year: 2026, month: 12, day: 28, }, 0).length(),
     0,
   )
   assert_eq(
     next_departures(
       feed,
       "CTR",
-      { year: 2026, month: 12, day: 28 },
+      { year: 2026, month: 12, day: 28, },
       0,
       limit=0,
     ).length(),

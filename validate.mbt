@@ -5,7 +5,7 @@
 
 ///|
 fn check_unique(
-  ids : Array[(String, Int)],
+  ids : Array[(String, Int32)],
   file : String,
   what : String,
   diags : Array[Diagnostic],
@@ -17,7 +17,9 @@ fn check_unique(
       continue
     }
     if seen.contains(id) {
-      diags.push(diag(file, line, "duplicate_key", "duplicate " + what + " " + id))
+      diags.push(
+        diag(file, line, "duplicate_key", "duplicate " + what + " " + id),
+      )
     } else {
       seen.set(id, true)
     }
@@ -154,8 +156,13 @@ pub fn validate(feed : Feed) -> Array[Diagnostic] {
         ),
       )
     }
-    if !(c.monday || c.tuesday || c.wednesday || c.thursday || c.friday ||
-        c.saturday || c.sunday) {
+    if !(c.monday ||
+      c.tuesday ||
+      c.wednesday ||
+      c.thursday ||
+      c.friday ||
+      c.saturday ||
+      c.sunday) {
       diags.push(
         diag(
           "calendar.txt",

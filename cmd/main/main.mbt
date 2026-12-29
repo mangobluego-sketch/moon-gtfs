@@ -20,7 +20,14 @@ fn main {
     println("validation: " + diags.length().to_string() + " diagnostic(s)")
     for d in diags {
       println(
-        "  " + d.file + ":" + d.line.to_string() + " [" + d.code + "] " + d.message,
+        "  " +
+        d.file +
+        ":" +
+        d.line.to_string() +
+        " [" +
+        d.code +
+        "] " +
+        d.message,
       )
     }
   }
