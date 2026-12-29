@@ -1,0 +1,134 @@
+// Generated file, DON'T EDIT IT
+package "username/moon-gtfs"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Agency {
+  agency_id : String
+  agency_name : String
+  agency_url : String
+  agency_timezone : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Date {
+  year : Int32
+  month : Int32
+  day : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Departure {
+  trip_id : String
+  route_id : String
+  headsign : String
+  stop_id : String
+  departure_seconds : Int32
+  service_date : Date
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Diagnostic {
+  file : String
+  line : Int32
+  code : String
+  message : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Feed {
+  agencies : Array[Agency]
+  stops : Array[Stop]
+  routes : Array[Route]
+  trips : Array[Trip]
+  stop_times : Array[StopTime]
+  calendar : Array[ServiceDay]
+  calendar_dates : Array[ServiceException]
+  frequencies : Array[Frequency]
+}
+pub fn Feed::empty() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Frequency {
+  trip_id : String
+  start_seconds : Int32
+  end_seconds : Int32
+  headway_secs : Int32
+  exact_times : Int32
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Route {
+  route_id : String
+  agency_id : String
+  route_short_name : String
+  route_long_name : String
+  route_type : Int32
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ServiceDay {
+  service_id : String
+  monday : Bool
+  tuesday : Bool
+  wednesday : Bool
+  thursday : Bool
+  friday : Bool
+  saturday : Bool
+  sunday : Bool
+  start_date : Date
+  end_date : Date
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ServiceException {
+  service_id : String
+  date : Date
+  exception_type : Int32
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Stop {
+  stop_id : String
+  stop_name : String
+  stop_lat : Double
+  stop_lon : Double
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StopTime {
+  trip_id : String
+  arrival_seconds : Int32
+  departure_seconds : Int32
+  stop_id : String
+  stop_sequence : Int32
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Trip {
+  route_id : String
+  service_id : String
+  trip_id : String
+  trip_headsign : String
+  direction_id : Int32
+  line : Int32
+}
+
+// Type aliases
+
+// Traits
