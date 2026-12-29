@@ -40,6 +40,8 @@ pub fn parse_gtfs_time(String) -> Int32?
 
 pub fn parse_int(String) -> Int32?
 
+pub fn sample_feed_files() -> Map[String, String]
+
 pub fn service_active(Feed, String, Date) -> Bool
 
 pub fn trim(String) -> String
