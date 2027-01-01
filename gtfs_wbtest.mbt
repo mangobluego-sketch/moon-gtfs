@@ -347,3 +347,102 @@ test "feed summary" {
     "agencies=1 stops=5 routes=2 trips=6 stop_times=18 services=2 exceptions=2 frequencies=1",
   )
 }
+
+///|
+test "plan_trip: direct ride, earliest arrival first" {
+  let (feed, _) = parse(sample_feed_files())
+  let plans = plan_trip(
+    feed,
+    "HBR",
+    "UNI",
+    { year: 2026, month: 12, day: 28, },
+    7 * 3600,
+    limit=2,
+  )
+  assert_eq(plans.length(), 2)
+  assert_eq(plans[0].transfers, 0)
+  assert_eq(plans[0].legs[0].trip_id, "R-0700")
+  assert_eq(format_gtfs_time(plans[0].arrival_seconds), "07:25:00")
+  assert_eq(plans[1].legs[0].trip_id, "R-0730")
+}
+
+///|
+test "plan_trip: exact_times=0 service cannot be planned against" {
+  let (feed, _) = parse(sample_feed_files())
+  // STD is served only by B-FREQ (exact_times=0): no exact itinerary.
+  let plans = plan_trip(
+    feed,
+    "CTR",
+    "STD",
+    { year: 2026, month: 12, day: 28, },
+    7 * 3600,
+  )
+  assert_eq(plans.length(), 0)
+}
+
+///|
+test "plan_trip: one transfer with minimum connection time" {
+  // A -> X on T1 (arrives X 08:20), X -> B on T2 (departs 08:22,
+  // too tight for a 3-minute minimum) and T3 (departs 08:30, OK).
+  let files : Map[String, String] = Map([
+    (
+      "agency.txt",
+      "agency_id,agency_name,agency_url,agency_timezone\n" +
+      "EXM,Example,https://example.invalid,Asia/Shanghai\n",
+    ),
+    (
+      "stops.txt",
+      "stop_id,stop_name,stop_lat,stop_lon\n" +
+      "A,Alpha,26.0,119.0\nX,Exchange,26.1,119.1\nB,Beta,26.2,119.2\n",
+    ),
+    (
+      "routes.txt",
+      "route_id,agency_id,route_short_name,route_long_name,route_type\n" +
+      "R1,EXM,1,One,3\nR2,EXM,2,Two,3\n",
+    ),
+    (
+      "calendar.txt",
+      "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n" +
+      "WD,1,1,1,1,1,0,0,20260101,20271231\n",
+    ),
+    (
+      "trips.txt",
+      "route_id,service_id,trip_id,trip_headsign,direction_id\n" +
+      "R1,WD,T1,Exchange,0\nR2,WD,T2,Beta,0\nR2,WD,T3,Beta,0\n",
+    ),
+    (
+      "stop_times.txt",
+      "trip_id,arrival_time,departure_time,stop_id,stop_sequence\n" +
+      "T1,08:00:00,08:00:00,A,1\nT1,08:20:00,08:20:00,X,2\n" +
+      "T2,08:22:00,08:22:00,X,1\nT2,08:40:00,08:40:00,B,2\n" +
+      "T3,08:30:00,08:30:00,X,1\nT3,08:50:00,08:50:00,B,2\n",
+    ),
+  ])
+  let (feed, _) = parse(files)
+  let plans = plan_trip(
+    feed,
+    "A",
+    "B",
+    { year: 2026, month: 12, day: 28, },
+    7 * 3600,
+    limit=3,
+  )
+  // Earliest arrival is today's T1 -> T3; later options are the
+  // following service day's runs.
+  assert_true(plans.length() >= 1)
+  assert_eq(plans[0].transfers, 1)
+  assert_eq(plans[0].legs[0].trip_id, "T1")
+  assert_eq(plans[0].legs[1].trip_id, "T3")
+  assert_eq(format_gtfs_time(plans[0].arrival_seconds), "08:50:00")
+  // With a 1-minute minimum, the tight T2 connection wins.
+  let tight = plan_trip(
+    feed,
+    "A",
+    "B",
+    { year: 2026, month: 12, day: 28, },
+    7 * 3600,
+    limit=1,
+    min_transfer_seconds=60,
+  )
+  assert_eq(tight[0].legs[1].trip_id, "T2")
+}

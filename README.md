@@ -1,11 +1,11 @@
 # moon-gtfs
 
 纯 MoonBit、零 IO 依赖的 GTFS Schedule（静态时刻表）核心库：解析核心 8 个文件、
-输出带文件/行号/规则码的校验诊断、回答「某站下一班车几点」。
+输出带文件/行号/规则码的校验诊断、回答「某站下一班车几点」，并规划直达/一次换乘路线。
 
 A pure-MoonBit, IO-free core library for GTFS Schedule feeds: it parses the
 eight core files, reports validation diagnostics with file/line/rule codes,
-and answers next-departure queries.
+answers next-departure queries, and plans direct / one-transfer itineraries.
 
 ## 特性 / Features
 
@@ -27,6 +27,11 @@ and answers next-departure queries.
   Next-departure queries handle after-midnight trips (25:10 belongs to the
   previous service day), calendar-date exceptions, and frequency-based service (exact_times=0 yields headway windows only,
   never invented exact times; exact_times=1 expands to exact trips).
+- 路线规划：直达与一次换乘，按到达时间排序，含最小换乘时间；
+  exact_times=0 班距服务无确定时刻，不参与规划（用班距窗口查询）。
+  Itinerary planning: direct and one-transfer routes by earliest
+  arrival, with a minimum connection time; headway-only service
+  (exact_times=0) is excluded, as it has no exact times to plan on.
 - 零 IO：库只吃「文件名 → 内容」的 Map，读文件/解 zip 由调用方负责，
   因此可在所有 MoonBit 后端运行与测试。
   IO-free: the library takes a filename→content map; file/zip handling is
@@ -82,6 +87,7 @@ let deps = @gtfs.next_departures(
 | `service_active(feed, service_id, date)` | 某服务日是否运行（含例外日） |
 | `next_departures(feed, stop_id, date, after_seconds, limit~)` | 下一班列表（仅确定时刻：普通班次与 exact_times=1） |
 | `frequency_windows(feed, stop_id, date, after_seconds, limit~)` | exact_times=0 班距窗口（班距+起止，不含确定时刻） |
+| `plan_trip(feed, from, to, date, after_seconds, limit~, min_transfer_seconds~)` | 直达/一次换乘路线规划（仅确定时刻班次） |
 | `parse_gtfs_time` / `format_gtfs_time` | `25:10:00` ⇄ 服务日零点起秒数 |
 | `parse_gtfs_date` / `weekday` / `add_days` | `YYYYMMDD` 与日期运算 |
 | `sample_feed_files()` | 内嵌虚构示例 feed |
