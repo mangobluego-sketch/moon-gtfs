@@ -154,6 +154,26 @@ pub(all) struct Departure {
 }
 
 ///|
+/// A frequency-based service window at one stop (frequencies.txt with
+/// exact_times=0). GTFS gives only the headway for such service, NOT
+/// scheduled departure times, so this is deliberately a separate type
+/// from Departure: callers must present it as "every headway_secs
+/// between window_start and window_end", never as exact times.
+/// Window bounds are seconds since the query day's midnight, offset to
+/// this stop; window_end is exclusive.
+#derive(Eq, Debug)
+pub(all) struct FrequencyWindow {
+  trip_id : String
+  route_id : String
+  headsign : String
+  stop_id : String
+  window_start_seconds : Int32
+  window_end_seconds : Int32
+  headway_secs : Int32
+  service_date : Date
+}
+
+///|
 pub fn Date::make(year : Int32, month : Int32, day : Int32) -> Date {
   { year, month, day, }
 }

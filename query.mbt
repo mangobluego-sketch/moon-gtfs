@@ -44,8 +44,14 @@ pub fn service_active(feed : Feed, service_id : String, date : Date) -> Bool {
 /// - after-midnight trips: a 25:10:00 departure belongs to the previous
 ///   service day, so querying 00:30 also looks at yesterday's service;
 /// - calendar_dates exceptions (holidays added/removed);
-/// - frequencies.txt: the trip repeats every headway_secs, and each
-///   stop_time is offset from the trip's first departure.
+/// - frequencies.txt with exact_times=1 (schedule-based): the trip
+///   repeats every headway_secs at exact times, each stop_time offset
+///   from the trip's first departure.
+///
+/// frequencies.txt with exact_times=0 is frequency-based service:
+/// GTFS defines only a headway, not scheduled times, so it is NOT
+/// expanded into departures here (that would invent exact times the
+/// feed does not promise). Query it with frequency_windows instead.
 ///
 /// Departure.departure_seconds is relative to the query day's midnight,
 /// so a still-running overnight trip can be > after_seconds while its
@@ -119,7 +125,8 @@ pub fn next_departures(
           }
           let rel = dep - base
           for f in freqs {
-            if f.headway_secs <= 0 {
+            // exact_times=0: headway only, no exact departures exist.
+            if f.headway_secs <= 0 || f.exact_times != 1 {
               continue
             }
             let mut start = f.start_seconds
@@ -156,6 +163,112 @@ pub fn next_departures(
     }
   }
   out.sort_by(fn(a, b) { a.departure_seconds - b.departure_seconds })
+  if out.length() > limit {
+    out[0:limit].to_owned()
+  } else {
+    out
+  }
+}
+
+///|
+/// Frequency-based service windows (frequencies.txt exact_times=0)
+/// serving `stop_id`, for service days yesterday/today/tomorrow,
+/// keeping windows that have not yet ended at `after_seconds`
+/// (seconds since the query day's midnight), at most `limit`.
+///
+/// Each result is a headway window at this stop, not a departure:
+/// GTFS does not schedule exact times for exact_times=0, so no
+/// individual departure time can be derived. Present as
+/// "every headway_secs between window_start and window_end".
+pub fn frequency_windows(
+  feed : Feed,
+  stop_id : String,
+  date : Date,
+  after_seconds : Int32,
+  limit~ : Int32 = 5,
+) -> Array[FrequencyWindow] {
+  let out : Array[FrequencyWindow] = []
+  if limit <= 0 {
+    return out
+  }
+  let trips : Map[String, Trip] = Map([])
+  for t in feed.trips {
+    trips.set(t.trip_id, t)
+  }
+  let first_dep : Map[String, Int32] = Map([])
+  for st in feed.stop_times {
+    let dep = if st.departure_seconds >= 0 {
+      st.departure_seconds
+    } else {
+      st.arrival_seconds
+    }
+    if dep >= 0 {
+      match first_dep.get(st.trip_id) {
+        Some(cur) => if dep < cur { first_dep.set(st.trip_id, dep) }
+        None => first_dep.set(st.trip_id, dep)
+      }
+    }
+  }
+  let freq_by_trip : Map[String, Array[Frequency]] = Map([])
+  for f in feed.frequencies {
+    if f.exact_times == 0 {
+      match freq_by_trip.get(f.trip_id) {
+        Some(list) => list.push(f)
+        None => freq_by_trip.set(f.trip_id, [f])
+      }
+    }
+  }
+  for offset in [-1, 0, 1] {
+    let service_date = add_days(date, offset)
+    let day_shift = offset * 86400
+    for st in feed.stop_times {
+      if st.stop_id != stop_id {
+        continue
+      }
+      let dep = if st.departure_seconds >= 0 {
+        st.departure_seconds
+      } else {
+        st.arrival_seconds
+      }
+      if dep < 0 {
+        continue
+      }
+      guard trips.get(st.trip_id) is Some(trip) else { continue }
+      if !service_active(feed, trip.service_id, service_date) {
+        continue
+      }
+      match freq_by_trip.get(st.trip_id) {
+        Some(freqs) => {
+          let base = match first_dep.get(st.trip_id) {
+            Some(v) => v
+            None => dep
+          }
+          let rel = dep - base
+          for f in freqs {
+            if f.headway_secs <= 0 {
+              continue
+            }
+            let window_start = f.start_seconds + rel + day_shift
+            let window_end = f.end_seconds + rel + day_shift
+            if window_end > after_seconds {
+              out.push({
+                trip_id: trip.trip_id,
+                route_id: trip.route_id,
+                headsign: trip.trip_headsign,
+                stop_id,
+                window_start_seconds: window_start,
+                window_end_seconds: window_end,
+                headway_secs: f.headway_secs,
+                service_date,
+              })
+            }
+          }
+        }
+        None => ()
+      }
+    }
+  }
+  out.sort_by(fn(a, b) { a.window_start_seconds - b.window_start_seconds })
   if out.length() > limit {
     out[0:limit].to_owned()
   } else {

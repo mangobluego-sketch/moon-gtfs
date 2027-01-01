@@ -209,17 +209,19 @@ test "next_departures: plain weekday morning" {
     7 * 3600,
     limit=3,
   )
-  // B-FREQ passes CTR at 06:21 + k*10min; R-0700 at 07:11.
+  // B-FREQ is exact_times=0 (headway only): it must NOT appear as
+  // exact departures. First exact departures are R-0700/R-0730.
   assert_eq(deps.length(), 3)
-  assert_eq(format_gtfs_time(deps[0].departure_seconds), "07:01:00")
-  assert_eq(deps[0].route_id, "B1")
-  assert_eq(format_gtfs_time(deps[1].departure_seconds), "07:11:00")
-  assert_eq(deps[1].trip_id, "R-0700")
+  assert_eq(format_gtfs_time(deps[0].departure_seconds), "07:11:00")
+  assert_eq(deps[0].trip_id, "R-0700")
+  assert_eq(format_gtfs_time(deps[1].departure_seconds), "07:41:00")
+  assert_eq(deps[1].trip_id, "R-0730")
 }
 
 ///|
-test "next_departures: frequency expansion stops at end_time" {
+test "exact_times=0: no invented departures, headway window instead" {
   let (feed, _) = parse(sample_feed_files())
+  // AIR is served only by B-FREQ (exact_times=0): no exact departures.
   let deps = next_departures(
     feed,
     "AIR",
@@ -227,10 +229,62 @@ test "next_departures: frequency expansion stops at end_time" {
     8 * 3600 + 50 * 60,
     limit=5,
   )
-  // Last frequency start is 08:50 (end 09:00 exclusive); nothing after
-  // at AIR until tomorrow's 06:00.
+  assert_eq(deps.length(), 0)
+  // The service is reported as a window: every 600s, 06:00-09:00 at
+  // AIR; at CTR the window shifts by the 21-minute stop offset.
+  let windows = frequency_windows(
+    feed,
+    "CTR",
+    { year: 2026, month: 12, day: 28, },
+    7 * 3600,
+    limit=1,
+  )
+  assert_eq(windows.length(), 1)
+  assert_eq(windows[0].trip_id, "B-FREQ")
+  assert_eq(windows[0].headway_secs, 600)
+  assert_eq(format_gtfs_time(windows[0].window_start_seconds), "06:21:00")
+  assert_eq(format_gtfs_time(windows[0].window_end_seconds), "09:21:00")
+  // A window that has already ended is not reported for that day.
+  let late = frequency_windows(
+    feed,
+    "AIR",
+    { year: 2026, month: 12, day: 28, },
+    9 * 3600,
+    limit=1,
+  )
+  assert_eq(late[0].window_start_seconds, 86400 + 6 * 3600)
+}
+
+///|
+test "exact_times=1: schedule-based frequency expands to exact times" {
+  let (feed, _) = parse(sample_feed_files())
+  feed.frequencies[0] = {
+    trip_id: "B-FREQ",
+    start_seconds: 6 * 3600,
+    end_seconds: 9 * 3600,
+    headway_secs: 600,
+    exact_times: 1,
+    line: 2,
+  }
+  let deps = next_departures(
+    feed,
+    "AIR",
+    { year: 2026, month: 12, day: 28, },
+    8 * 3600 + 50 * 60,
+    limit=5,
+  )
+  // Last exact start is 08:50 (end 09:00 exclusive); then tomorrow.
   assert_eq(format_gtfs_time(deps[0].departure_seconds), "08:50:00")
   assert_eq(deps[1].departure_seconds, 86400 + 6 * 3600)
+  // And it no longer shows up as a headway window.
+  let windows = frequency_windows(
+    feed,
+    "AIR",
+    { year: 2026, month: 12, day: 28, },
+    7 * 3600,
+    limit=1,
+  )
+  assert_eq(windows.length(), 0)
 }
 
 ///|
