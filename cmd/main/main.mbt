@@ -49,6 +49,26 @@ fn main {
       dep.headsign,
     )
   }
+  println(
+    "\nFrequency-based service at Central Station (CTR) " +
+    "(exact_times=0: headway only, no scheduled times):",
+  )
+  for w in @gtfs.frequency_windows(feed, "CTR", monday, 7 * 3600, limit=1) {
+    println(
+      "  every " +
+      (w.headway_secs / 60).to_string() +
+      " min between " +
+      @gtfs.format_gtfs_time(w.window_start_seconds) +
+      " and " +
+      @gtfs.format_gtfs_time(w.window_end_seconds) +
+      "  route " +
+      w.route_id +
+      "  trip " +
+      w.trip_id +
+      "  -> " +
+      w.headsign,
+    )
+  }
   let sunday = @gtfs.Date::make(2026, 12, 27)
   println(
     "\nAfter midnight at Central Station, " +
@@ -85,5 +105,31 @@ fn main {
       "  -> " +
       dep.headsign,
     )
+  }
+
+  println(
+    "\nItinerary Harbor (HBR) -> University (UNI), " +
+    @gtfs.format_date(monday) +
+    " from 07:00:",
+  )
+  for plan in @gtfs.plan_trip(feed, "HBR", "UNI", monday, 7 * 3600, limit=2) {
+    let mut line = "  "
+    for i, leg in plan.legs {
+      if i > 0 {
+        line = line + "  transfer -> "
+      }
+      line = line +
+        @gtfs.format_gtfs_time(leg.departure_seconds) +
+        " " +
+        leg.from_stop_id +
+        " -> " +
+        @gtfs.format_gtfs_time(leg.arrival_seconds) +
+        " " +
+        leg.to_stop_id +
+        " (route " +
+        leg.route_id +
+        ")"
+    }
+    println(line)
   }
 }
